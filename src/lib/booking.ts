@@ -87,6 +87,16 @@ async function loadBusy(staffIds: string[], start: Date, end: Date, ignoreBookin
   return busy;
 }
 
+/**
+ * Queues writers for one staff member's calendar. Without it, simultaneous inserts of the same time wait on each
+ * other inside the exclusion constraint and Postgres aborts one as a deadlock.
+ */
+const lockCalendar = (staffId: string, tx: DbOrTx) =>
+  tx.select({ id: staff.id }).from(staff).where(eq(staff.id, staffId)).for("no key update");
+
+/** Exclusion violation, or a deadlock between two overlapping writes. Either way the time is gone. */
+const isConflict = (e: unknown) => ["23P01", "40P01"].includes(pgErrorCode(e) ?? "");
+
 const isFree = (busy: Window[], start: number, end: number) => !busy.some((b) => b.start < end && b.end > start);
 
 type AvailabilityQuery = {
@@ -275,6 +285,7 @@ export async function createBooking(raw: CreateBookingInput): Promise<BookingRes
   for (const member of candidates) {
     try {
       return await db.transaction(async (tx) => {
+        await lockCalendar(member.id, tx);
         const customerId = await resolveCustomer(input.customer, tx);
         if (!customerId) return fail("invalid", "That customer no longer exists.");
         const [booking] = await tx
@@ -301,7 +312,7 @@ export async function createBooking(raw: CreateBookingInput): Promise<BookingRes
       });
     } catch (e) {
       // Someone else took this person's time between our check and the insert: try the next free one.
-      if (pgErrorCode(e) !== "23P01") throw e;
+      if (!isConflict(e)) throw e;
     }
   }
   return fail("slot_taken", SLOT_TAKEN);
@@ -337,14 +348,17 @@ export async function rescheduleBooking(
   const busy = await loadBusy([staffId], change.startsAt, new Date(end), bookingId);
   if (!isFree(busy.get(staffId)!, start, end)) return fail("slot_taken", SLOT_TAKEN);
   try {
-    const [booking] = await db
-      .update(bookings)
-      .set({ startsAt: change.startsAt, endsAt: new Date(end), staffId })
-      .where(eq(bookings.id, bookingId))
-      .returning();
+    const [booking] = await db.transaction(async (tx) => {
+      await lockCalendar(staffId, tx);
+      return tx
+        .update(bookings)
+        .set({ startsAt: change.startsAt, endsAt: new Date(end), staffId })
+        .where(eq(bookings.id, bookingId))
+        .returning();
+    });
     return { ok: true, booking };
   } catch (e) {
-    if (pgErrorCode(e) === "23P01") return fail("slot_taken", SLOT_TAKEN);
+    if (isConflict(e)) return fail("slot_taken", SLOT_TAKEN);
     throw e;
   }
 }
@@ -355,7 +369,7 @@ export async function setBookingStatus(bookingId: string, status: BookingStatus,
     const [booking] = await on.update(bookings).set({ status }).where(eq(bookings.id, bookingId)).returning();
     return booking ? { ok: true, booking } : fail("invalid", "That booking no longer exists.");
   } catch (e) {
-    if (pgErrorCode(e) === "23P01") return fail("slot_taken", SLOT_TAKEN);
+    if (isConflict(e)) return fail("slot_taken", SLOT_TAKEN);
     throw e;
   }
 }

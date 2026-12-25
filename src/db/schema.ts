@@ -15,6 +15,11 @@ import {
 } from "drizzle-orm/pg-core";
 import type { Weekday } from "../lib/time";
 
+/**
+ * Row level security is on with no policies: hosts such as Supabase also expose tables over a public web API, and
+ * this closes it. The app connects as the tables' owner, which is not affected.
+ */
+
 /** Money columns are whole rupiah (integer up to 2.1 billion per row). Never floats. */
 
 /** Local business time, "HH:mm". A missing or null day means closed / not working. */
@@ -49,7 +54,7 @@ export const locations = pgTable("locations", {
   /** Receipt numbering: take the next number with UPDATE ... SET n = n + 1 RETURNING inside the sale transaction. */
   receiptPrefix: text("receipt_prefix").notNull().default(""),
   nextReceiptSeq: integer("next_receipt_seq").notNull().default(1),
-});
+}).enableRLS();
 
 export const users = pgTable("users", {
   id: id(),
@@ -62,7 +67,7 @@ export const users = pgTable("users", {
   /** Null means every location. */
   locationId: uuid("location_id").references(() => locations.id),
   active: boolean("active").notNull().default(true),
-});
+}).enableRLS();
 
 export const importBatches = pgTable("import_batches", {
   id: id(),
@@ -74,7 +79,7 @@ export const importBatches = pgTable("import_batches", {
   rowCount: integer("row_count").notNull().default(0),
   errors: jsonb("errors").$type<unknown[]>().notNull().default([]),
   createdBy: uuid("created_by").references(() => users.id),
-});
+}).enableRLS();
 
 const imported = () => ({
   externalId: text("external_id"),
@@ -93,7 +98,7 @@ export const staff = pgTable("staff", {
   workingHours: jsonb("working_hours").$type<WeekHours>(),
   active: boolean("active").notNull().default(true),
   ...imported(),
-});
+}).enableRLS();
 
 /** Holidays, sick days, lunch blocks. Availability excludes these. */
 export const timeOff = pgTable(
@@ -107,7 +112,7 @@ export const timeOff = pgTable(
     reason: text("reason"),
   },
   (t) => [index("time_off_staff_idx").on(t.staffId, t.startsAt)],
-);
+).enableRLS();
 
 export const services = pgTable("services", {
   id: id(),
@@ -119,7 +124,7 @@ export const services = pgTable("services", {
   priceIdr: integer("price_idr").notNull(),
   active: boolean("active").notNull().default(true),
   ...imported(),
-});
+}).enableRLS();
 
 export const products = pgTable("products", {
   id: id(),
@@ -129,7 +134,7 @@ export const products = pgTable("products", {
   priceIdr: integer("price_idr").notNull(),
   active: boolean("active").notNull().default(true),
   ...imported(),
-});
+}).enableRLS();
 
 export const customers = pgTable(
   "customers",
@@ -147,7 +152,7 @@ export const customers = pgTable(
     index("customers_email_idx").on(t.email),
     uniqueIndex("customers_external_idx").on(t.externalId),
   ],
-);
+).enableRLS();
 
 /**
  * Overlapping active bookings for one staff member are rejected by the database:
@@ -174,7 +179,7 @@ export const bookings = pgTable(
     index("bookings_customer_idx").on(t.customerId),
     uniqueIndex("bookings_external_idx").on(t.locationId, t.externalId),
   ],
-);
+).enableRLS();
 
 export const bookingServices = pgTable(
   "booking_services",
@@ -187,7 +192,7 @@ export const bookingServices = pgTable(
     durationMin: integer("duration_min").notNull(),
   },
   (t) => [index("booking_services_booking_idx").on(t.bookingId)],
-);
+).enableRLS();
 
 export const shifts = pgTable(
   "shifts",
@@ -206,7 +211,7 @@ export const shifts = pgTable(
   },
   // At most one open shift per location.
   (t) => [uniqueIndex("shifts_one_open_idx").on(t.locationId).where(sql`${t.closedAt} is null`)],
-);
+).enableRLS();
 
 export const sales = pgTable(
   "sales",
@@ -235,7 +240,7 @@ export const sales = pgTable(
     index("sales_location_paid_idx").on(t.locationId, t.paidAt),
     index("sales_customer_idx").on(t.customerId),
   ],
-);
+).enableRLS();
 
 export const saleItems = pgTable(
   "sale_items",
@@ -253,7 +258,7 @@ export const saleItems = pgTable(
     totalIdr: integer("total_idr").notNull(),
   },
   (t) => [index("sale_items_sale_idx").on(t.saleId), index("sale_items_staff_idx").on(t.staffId)],
-);
+).enableRLS();
 
 export const payments = pgTable(
   "payments",
@@ -270,7 +275,7 @@ export const payments = pgTable(
     paidAt: at("paid_at").notNull().defaultNow(),
   },
   (t) => [index("payments_sale_idx").on(t.saleId), index("payments_paid_idx").on(t.paidAt)],
-);
+).enableRLS();
 
 export const expenses = pgTable(
   "expenses",
@@ -286,21 +291,21 @@ export const expenses = pgTable(
     createdBy: uuid("created_by").references(() => users.id),
   },
   (t) => [index("expenses_location_date_idx").on(t.locationId, t.spentOn)],
-);
+).enableRLS();
 
 /** Studio-wide settings. Read and write through src/lib/settings.ts. */
 export const settings = pgTable("settings", {
   key: text("key").primaryKey(),
   value: jsonb("value").$type<unknown>().notNull(),
   updatedAt: at("updated_at").notNull().defaultNow(),
-});
+}).enableRLS();
 
 /** Counters behind src/lib/rate-limit.ts (login and public booking). */
 export const rateLimits = pgTable("rate_limits", {
   key: text("key").primaryKey(),
   count: integer("count").notNull(),
   resetAt: at("reset_at").notNull(),
-});
+}).enableRLS();
 
 export type Location = typeof locations.$inferSelect;
 export type User = typeof users.$inferSelect;
