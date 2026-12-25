@@ -1,0 +1,61 @@
+@import "tailwindcss";
+
+/*
+ * Straw, indigo and paper: the straw hat (mugiwara) and the indigo cloth it is worn with.
+ * Change the look of the whole app here.
+ */
+@theme {
+  --color-ink: #1b2440; /* indigo: text, dark fields */
+  --color-ink-soft: #55607c; /* secondary text */
+  --color-straw: #f0c64a; /* the one loud colour: main action, hero mark */
+  --color-straw-deep: #a87408; /* straw on light backgrounds */
+  --color-paper: #f4f6f8; /* page background */
+  --color-surface: #ffffff; /* cards, tables, fields */
+  --color-line: #d8dde6; /* borders */
+  --color-ok: #1e7a4f;
+  --color-warn: #a05a00;
+  --color-danger: #b3261e;
+
+  --font-sans: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+  --radius-ui: 0.5rem;
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-straw-deep);
+    outline-offset: 2px;
+  }
+  button:not(:disabled),
+  [role="button"],
+  summary {
+    cursor: pointer;
+  }
+}
+
+/* Wide, heavy headline cut of the same family. */
+@utility font-display {
+  font-stretch: 118%;
+  font-weight: 780;
+  letter-spacing: -0.025em;
+  line-height: 1;
+  text-wrap: balance;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
