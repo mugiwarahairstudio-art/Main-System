@@ -10,7 +10,8 @@
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",
     "db:generate": "drizzle-kit generate",
-    "db:setup": "tsx scripts/db-setup.ts"
+    "db:setup": "tsx scripts/db-setup.ts",
+    "test": "tsx --conditions=react-server --test src/**/*.test.ts"
   },
   "dependencies": {
     "clsx": "^2.1.1",
@@ -18,9 +19,11 @@
     "jose": "^6.3.1",
     "lucide-react": "^1.96.0",
     "next": "16.5.3",
+    "papaparse": "5.7.2",
     "postgres": "^4.3.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
+    "read-excel-file": "9.3.32",
     "server-only": "^0.0.1",
     "tailwind-merge": "^3.7.3",
     "zod": "^4.6.7"
@@ -29,6 +32,7 @@
     "@electric-sql/pglite": "^0.6.4",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^20",
+    "@types/papaparse": "^5.5.3",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "drizzle-kit": "^0.31.11",

@@ -202,8 +202,12 @@ const fail = (error: "invalid" | "slot_taken" | "not_available", message: string
 });
 const SLOT_TAKEN = "That time was just taken. Please choose another.";
 
-/** "+62 812-345" -> "+62812345", so the same number always matches. */
-export const normalizePhone = (phone: string) => phone.replace(/[^\d+]/g, "");
+/** "0812-345", "62 812 345" and "+62 812 345" all become "+62812345", so the same number always matches. */
+export const normalizePhone = (phone: string) =>
+  phone
+    .replace(/[^\d+]/g, "")
+    .replace(/^00/, "+")
+    .replace(/^(?:0|62)(?=8)/, "+62");
 
 async function resolveCustomer(input: z.output<typeof createBookingInput>["customer"], on: DbOrTx) {
   if ("id" in input) {
