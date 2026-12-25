@@ -30,13 +30,13 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
       <header className="mx-auto flex max-w-[84rem] items-center justify-between gap-4 px-5 py-4 sm:px-10">
         <Logo className="h-14 w-auto sm:h-[4.5rem]" />
         <nav aria-label="Main" className="flex items-center gap-1 text-[0.9375rem] sm:gap-4">
-          <Link href="/#services" className="hidden px-3 py-2.5 underline-offset-8 hover:underline sm:block">
+          <Link href="/#services" className="hidden px-2 py-2.5 underline-offset-8 hover:underline min-[380px]:block sm:px-3">
             Services
           </Link>
-          <Link href="/#studios" className="px-3 py-2.5 underline-offset-8 hover:underline">
+          <Link href="/#studios" className="px-2 py-2.5 underline-offset-8 sm:px-3 hover:underline">
             Studios
           </Link>
-          <Link href="/book" className={buttonClass("primary", "md", "px-6")}>
+          <Link href="/book" className={buttonClass("primary", "md", "px-4 sm:px-6")}>
             Book
           </Link>
         </nav>

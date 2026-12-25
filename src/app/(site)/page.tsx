@@ -29,7 +29,10 @@ export default async function Home() {
             imageClassName="object-[42%_50%]"
           />
           <div className="flex flex-col justify-center px-5 py-12 sm:px-10 lg:py-16 xl:pl-[max(2.5rem,calc((100vw-84rem)/2+2.5rem))]">
-            <h1 className="font-display text-[clamp(3.25rem,7vw,6.25rem)]">Good hair, far from home</h1>
+            <h1 className="font-display text-[clamp(2.875rem,6vw,5.75rem)]">
+              Good hair, <br />
+              far from home
+            </h1>
             <p className="mt-6 max-w-md text-lg text-white/80">
               Cuts, colour and care at two studios in Ubud, for travelers, residents and everyone in between.
             </p>

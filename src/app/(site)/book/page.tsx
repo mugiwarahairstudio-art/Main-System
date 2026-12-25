@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { EmptyState } from "@/components/ui";
 import { WEB_HORIZON_DAYS } from "@/lib/booking";
 import { addDays, todayStr } from "@/lib/time";
-import { getSiteData } from "../_data";
+import { byCategory, getSiteData } from "../_data";
 import { BookingFlow } from "./booking-flow";
 
 export const metadata: Metadata = {
@@ -21,7 +21,7 @@ export default async function BookPage({ searchParams }: { searchParams: Promise
           // A new link (another studio or service) starts a fresh booking.
           key={`${studio}|${service}`}
           locations={locations.map(({ id, slug, name, address }) => ({ id, slug, name, address }))}
-          services={services.map(({ id, name, description, category, durationMin, priceIdr }) => ({
+          services={byCategory(services).flatMap(([, items]) => items).map(({ id, name, description, category, durationMin, priceIdr }) => ({
             id,
             name,
             description,

@@ -79,6 +79,8 @@
 .site .font-display {
   font-family: var(--font-bodoni), "Bodoni MT", Didot, serif;
   font-stretch: normal;
+  /* Bodoni thins its fine strokes as it grows; a fixed, small optical size keeps them readable. */
+  font-variation-settings: "opsz" 24;
   font-weight: 420;
   letter-spacing: -0.02em;
   line-height: 1.04;
