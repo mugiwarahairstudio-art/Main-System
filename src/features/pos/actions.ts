@@ -17,7 +17,7 @@ const uuid = z.uuid();
 
 /** Checks the login and location, runs the work, and turns expected problems into a readable message. */
 async function run<T>(work: (actor: core.Actor, ctx: Awaited<ReturnType<typeof getPosContext>>) => Promise<T>): Promise<Result<T>> {
-  // Outside the try: requireRole signals a missing login by throwing a redirect.
+  // Outside the try: requirePos signals a missing login by throwing a redirect.
   const ctx = await getPosContext();
   if (!ctx.location) return { ok: false, error: "Choose a location first." };
   try {

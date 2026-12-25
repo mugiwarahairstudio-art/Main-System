@@ -59,14 +59,25 @@ export const locations = pgTable("locations", {
 export const users = pgTable("users", {
   id: id(),
   createdAt: createdAt(),
-  /** Always stored lowercase. */
-  email: text("email").notNull().unique(),
-  passwordHash: text("password_hash").notNull(),
+  /** Always stored lowercase. Email and password open the dashboard; staff who only use the POS have neither. */
+  email: text("email").unique(),
+  passwordHash: text("password_hash"),
+  /** Keyed hash of the 4-digit POS code (see src/lib/staff-code.ts). Unique, because the code alone says who it is. */
+  codeHash: text("code_hash").unique(),
   name: text("name").notNull(),
   role: userRole("role").notNull(),
   /** Null means every location. */
   locationId: uuid("location_id").references(() => locations.id),
   active: boolean("active").notNull().default(true),
+}).enableRLS();
+
+/** Devices the owner or a manager has approved for the POS. Staff codes work only on these. */
+export const tills = pgTable("tills", {
+  id: id(),
+  createdAt: createdAt(),
+  name: text("name").notNull(),
+  locationId: uuid("location_id").references(() => locations.id),
+  approvedBy: uuid("approved_by").references(() => users.id),
 }).enableRLS();
 
 export const importBatches = pgTable("import_batches", {

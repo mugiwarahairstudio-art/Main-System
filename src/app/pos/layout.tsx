@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { logout } from "@/app/login/actions";
+import { LogOut, Wrench } from "lucide-react";
+import { leavePos } from "@/app/login/actions";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { LocationChooser, LocationSwitch, PosNav } from "@/features/pos/components/location";
@@ -33,8 +34,9 @@ async function Shell({ children }: { children: ReactNode }) {
         <header className="flex min-h-14 items-center gap-2 border-b border-line bg-surface px-4 py-1.5 lg:px-6 print:hidden">
           {choices.length > 1 ? <LocationSwitch choices={choices} current={location.id} /> : <span className="font-semibold">{location.name}</span>}
           <span className="ml-auto truncate text-sm text-ink-soft max-sm:hidden">{user.name}</span>
-          {user.role !== "cashier" && <Link href="/admin" className={posButton("ghost", "min-h-11 text-sm max-sm:ml-auto")}>Admin</Link>}
-          <form action={logout} className={user.role === "cashier" ? "max-sm:ml-auto" : ""}><button className={posButton("ghost", "min-h-11 whitespace-nowrap text-sm")}>Sign out</button></form>
+          <form action={leavePos} className="max-sm:ml-auto"><button className={posButton("ghost", "min-h-11 whitespace-nowrap text-sm")}><LogOut className="size-4" strokeWidth={1.75} />Sign out</button></form>
+          {/* Opens the dashboard, which asks for the longer password unless that person is already signed in with it. */}
+          <Link href="/admin" prefetch={false} aria-label="Open the dashboard" title="Open the dashboard" className={posButton("ghost", "size-11 min-h-11 px-0")}><Wrench className="size-5" strokeWidth={1.75} /></Link>
         </header>
         {/* The key drops a half-made check when the location changes: its staff belong to the other one. */}
         <main key={location.id}>{children}</main>

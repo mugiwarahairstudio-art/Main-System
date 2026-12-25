@@ -1,5 +1,5 @@
 import { headers } from "next/headers";
-import { sql } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { rateLimits } from "@/db/schema";
 
@@ -18,6 +18,11 @@ export async function rateLimit(key: string, max: number, windowSec: number): Pr
     })
     .returning({ count: rateLimits.count });
   return row.count <= max;
+}
+
+/** Takes one hit back, for limits that should only count failures. */
+export async function forgetHit(key: string) {
+  await db.update(rateLimits).set({ count: sql`greatest(${rateLimits.count} - 1, 0)` }).where(eq(rateLimits.key, key));
 }
 
 export async function clientIp(): Promise<string> {

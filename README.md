@@ -21,6 +21,13 @@ owner login; read the email and password there, then sign in at `/login`.
 4. Redeploy. Each deploy updates the database tables and creates the owner login if there are no users.
    After your first sign-in, remove `OWNER_PASSWORD` from Vercel.
 
+## Signing in
+
+- **Owner and managers** use a password for the dashboard. Set it under Logins in the dashboard.
+- **Staff** use a 4-digit code for the POS, also set under Logins. Codes only work on devices an owner or manager has
+  approved: open the POS address on the device and choose "Approve this device". Remove a lost device under Logins.
+- Changing `AUTH_SECRET` signs everyone out and clears the approved devices, and staff codes must be set again.
+
 ## Replace the placeholders
 
 | What | Where |
@@ -38,5 +45,8 @@ notice and asks search engines not to list it.
 - Database tables: `src/db/schema.ts`. After changing it run `npm run db:generate` and commit the new file in `drizzle/`.
 - Create bookings only through `src/lib/booking.ts`. The database itself refuses overlapping bookings.
 - Money is whole rupiah. Times are stored as instants and shown in Bali time through `src/lib/time.ts`.
-- Every admin and POS page, action and route calls `requireRole()` first.
+- Every admin page, action and route calls `requireRole()` first; the POS uses `requirePos()`. A 4-digit staff code only
+  ever passes `requirePos()`.
+- `src/proxy.ts` sends each address to its part of the app: `pos.` has the POS and dashboard, `www.` the public website.
+  The two host names are in `src/lib/hosts.ts`.
 - `npm run typecheck`, `npm run lint`, `npm run build`.
