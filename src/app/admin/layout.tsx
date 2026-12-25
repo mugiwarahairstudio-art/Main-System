@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
+import { headers } from "next/headers";
 import Link from "next/link";
 import { CreditCard, Globe, LogOut } from "lucide-react";
 import { logout } from "@/app/login/actions";
 import { adminContext } from "@/features/admin/access";
+import { isPosHost, SITE_HOST } from "@/lib/hosts";
 import { LocationSelect, Nav, type NavGroup } from "@/features/admin/nav";
 
 export const metadata: Metadata = { title: "Admin", robots: { index: false, follow: false } };
@@ -11,6 +13,7 @@ export const dynamic = "force-dynamic";
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const ctx = await adminContext();
+  const website = isPosHost((await headers()).get("host") ?? "") ? `https://${SITE_HOST}/` : "/";
   const owner: NavGroup["items"] = [
     { href: "/admin/locations", label: "Locations", icon: "locations" },
     { href: "/admin/team", label: "Logins", icon: "team" },
@@ -62,8 +65,8 @@ export default async function AdminLayout({ children }: { children: React.ReactN
         </div>
         <Nav groups={groups} />
         <div className="mt-2 flex items-center gap-4 border-t border-line pt-2 text-sm text-ink-soft lg:mt-auto lg:block lg:space-y-1 lg:pt-3">
-          <Link href="/pos" className="flex min-h-9 items-center gap-2.5 rounded-xl font-medium text-ink hover:bg-ink/5 lg:px-3"><CreditCard className="size-[18px]" strokeWidth={1.75} aria-hidden />Open POS</Link>
-          <Link href="/" className="flex min-h-9 items-center gap-2.5 rounded-xl hover:bg-ink/5 hover:text-ink lg:px-3"><Globe className="size-[18px]" strokeWidth={1.75} aria-hidden />Website</Link>
+          <Link href="/pos" prefetch={false} className="flex min-h-9 items-center gap-2.5 rounded-xl font-medium text-ink hover:bg-ink/5 lg:px-3"><CreditCard className="size-[18px]" strokeWidth={1.75} aria-hidden />Open POS</Link>
+          <Link href={website} prefetch={false} className="flex min-h-9 items-center gap-2.5 rounded-xl hover:bg-ink/5 hover:text-ink lg:px-3"><Globe className="size-[18px]" strokeWidth={1.75} aria-hidden />Website</Link>
           <form action={logout} className="ml-auto lg:ml-0"><button className="flex min-h-9 w-full items-center gap-2.5 rounded-xl hover:bg-ink/5 hover:text-ink lg:px-3"><LogOut className="size-[18px]" strokeWidth={1.75} aria-hidden />Sign out<span className="sr-only"> {ctx.session.name}</span></button></form>
         </div>
       </aside>

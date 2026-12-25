@@ -3,11 +3,12 @@ import { cookies } from "next/headers";
 import { refresh, revalidatePath } from "next/cache";
 import { and, eq, gt, inArray, isNull, sql } from "drizzle-orm";
 import { z } from "zod";
-import { db, type DbOrTx } from "@/db";
-import { bookings, customers, expenses, locations, payments, products, sales, services, shifts, staff, timeOff, users, type WeekHours } from "@/db/schema";
+import { db, pgErrorCode, type DbOrTx } from "@/db";
+import { bookings, customers, expenses, locations, payments, products, sales, services, shifts, staff, tills, timeOff, users, type WeekHours } from "@/db/schema";
 import { ACTIVE_STATUSES, createBooking, getAvailability, normalizePhone, rescheduleBooking, setBookingStatus as changeBookingStatus } from "@/lib/booking";
 import { hashPassword, MIN_PASSWORD_LENGTH } from "@/lib/password";
 import { setSetting } from "@/lib/settings";
+import { hashStaffCode, isStaffCode } from "@/lib/staff-code";
 import { WEEKDAYS } from "@/lib/time";
 import { adminContext, checkLocation, LOCATION_COOKIE, ownerContext } from "./access";
 import { atTime, isDayKey } from "./dates";
@@ -293,19 +294,41 @@ export async function saveLocation(_: ActionState, fd: FormData) {
 }
 
 const loginInput = z.object({
-  id: optionalId, name: text("Name", 120), email, role: z.enum(["owner", "manager", "cashier"]), locationId: optionalId, active: checkbox,
+  id: optionalId, name: text("Name", 120), email: optionalEmail, role: z.enum(["owner", "manager", "cashier"]), locationId: optionalId, active: checkbox,
   password: z.string().max(500).refine((p) => p === "" || p.length >= MIN_PASSWORD_LENGTH, `Use at least ${MIN_PASSWORD_LENGTH} characters for the password`),
+  code: z.string().trim().refine((c) => c === "" || isStaffCode(c), "The POS code must be 4 digits"),
 });
 export async function saveLogin(_: ActionState, fd: FormData) {
   const ctx = await ownerContext();
   return save(async () => {
-    const { id, password, ...raw } = loginInput.parse(values(fd));
+    const { id, password, code, ...raw } = loginInput.parse(values(fd));
     const v = { ...raw, locationId: raw.role === "owner" ? null : raw.locationId };
     if (id === ctx.session.userId && (v.role !== "owner" || !v.active)) throw new UserError("You cannot remove your own owner access. Ask another owner to do it.");
-    if (!id && !password) throw new UserError("Set a password for the new login.");
-    const secret = password ? { passwordHash: await hashPassword(password) } : null;
-    if (id) await db.update(users).set({ ...v, ...secret }).where(eq(users.id, id));
-    else await db.insert(users).values({ ...v, passwordHash: secret!.passwordHash });
+    const [old] = id ? await db.select().from(users).where(eq(users.id, id)) : [];
+    if (id && !old) throw new UserError("That login no longer exists.");
+    const hasPassword = Boolean(password || old?.passwordHash);
+    if (v.role !== "cashier" && !(v.email && hasPassword)) throw new UserError("Owners and managers need an email and a password for the dashboard.");
+    if (Boolean(v.email) !== hasPassword) throw new UserError("Fill in both the email and the password, or leave both empty.");
+    if (!v.email && !code && !old?.codeHash) throw new UserError("Set a 4-digit POS code for this person.");
+    const secrets = {
+      ...(password ? { passwordHash: await hashPassword(password) } : {}),
+      ...(code ? { codeHash: hashStaffCode(code) } : {}),
+    };
+    try {
+      if (id) await db.update(users).set({ ...v, ...secrets }).where(eq(users.id, id));
+      else await db.insert(users).values({ ...v, ...secrets });
+    } catch (e) {
+      if (pgErrorCode(e) !== "23505") throw e;
+      throw new UserError(code ? "That code or email can't be used. Choose a different one." : "Another login already uses that email.");
+    }
+  });
+}
+
+export async function removeTill(_: ActionState, fd: FormData) {
+  await ownerContext();
+  return save(async () => {
+    await db.delete(tills).where(eq(tills.id, z.uuid().parse(fd.get("id"))));
+    return "Removed";
   });
 }
 

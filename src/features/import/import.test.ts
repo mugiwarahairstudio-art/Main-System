@@ -209,6 +209,35 @@ test("sales: other report layouts", async () => {
   assert.deepEqual(tally(bad), [0, 0, 0, 4]);
 });
 
+test("majoo: .xls files and its Indonesian headings", async () => {
+  const { utils, write } = await import("@e965/xlsx");
+  const xls = (rows: unknown[][]) => {
+    const book = utils.book_new();
+    utils.book_append_sheet(book, utils.aoa_to_sheet(rows, { UTC: true, cellDates: true }), "Laporan");
+    return new Uint8Array(write(book, { type: "array", bookType: "biff8" }));
+  };
+  const o: ImportOptions = { kind: "sales", locationId: ubud2 };
+  const sales = await run(
+    xls([
+      ["Laporan Detail Penjualan"],
+      [],
+      ["Nomor Transaksi", "Tanggal Transaksi", "Outlet", "Nama Pelanggan", "Nama Produk", "Harga Jual", "Total Pajak", "Total Penjualan", "Metode Pembayaran", "Status Pembayaran"],
+      ["M-1", new Date("2026-03-04T13:05:00Z"), "Ubud Studio 1", "Ana Sample", "Haircut", 150000, 0, 150000, "Tunai", "Lunas"],
+    ]),
+    o,
+  );
+  assert.deepEqual([tally(sales), sales.counts.totalIdr, sales.rows[0].row], [[1, 0, 0, 0], 150000, 4]);
+  const [sale] = await db.select().from(schema.sales).where(eq(schema.sales.externalId, "M-1"));
+  assert.deepEqual([sale.paidAt!.toISOString(), sale.locationId], ["2026-03-04T05:05:00.000Z", ubud1]);
+
+  const html = "<table><tr><th>Nama Produk</th><th>Kode SKU</th><th>Harga Beli</th><th>Harga Jual</th></tr><tr><td>Clay</td><td>007</td><td>90.000</td><td>150.000</td></tr></table>";
+  await run(html, { kind: "products" });
+  const [clay] = await db.select().from(schema.products).where(eq(schema.products.name, "Clay"));
+  assert.deepEqual([clay.priceIdr, clay.sku], [150000, "007"]);
+  const m = suggestMapping("customers", ["Kode Pelanggan", "Nama Pelanggan", "Nomor Telepon", "Email", "Jenis Kelamin", "Catatan"]);
+  assert.deepEqual(m, { externalId: 0, name: 1, lastName: null, phone: 2, email: 3, notes: 5 });
+});
+
 test("two imports at once don't save twice", async () => {
   const csv = "Name,Phone\nTwice Sample,081300000077\n";
   const both = await Promise.all([run(csv, { kind: "customers" }), run(csv, { kind: "customers" })]);
@@ -223,8 +252,8 @@ test("undo keeps customers who have sales", async () => {
 
 test("files that can't be read say why", async () => {
   await assert.rejects(run("", { kind: "customers" }), /empty/);
-  await assert.rejects(run("<html><table></table></html>", { kind: "customers" }), /not a CSV or Excel/);
-  await assert.rejects(run(new Uint8Array([0xd0, 0xcf, 0x11, 0xe0]), { kind: "customers" }), /older or password-protected/);
+  await assert.rejects(run("%PDF-1.7", { kind: "customers" }), /not a CSV or Excel/);
+  await assert.rejects(run(new Uint8Array([0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1, ...Array(1000).fill(0)]), { kind: "customers" }), /could not be read/);
   await assert.rejects(run(new Uint8Array([0x50, 0x4b, 3, 4, 9, 9]), { kind: "customers" }), /could not be read/);
   assert.deepEqual((await run("foo,bar\n1,2\n", { kind: "customers" }, false)).missing, ["Customer name"]);
 });
