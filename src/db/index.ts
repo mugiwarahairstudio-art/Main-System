@@ -16,7 +16,12 @@ export const PGLITE_DIR = join(process.cwd(), ".data", "pglite");
 
 function connect(): Db {
   const url = databaseUrl();
-  if (url) return drizzle(postgres(url, { prepare: false, max: 5, idle_timeout: 20 }), { schema });
+  if (url) {
+    // Supabase's transaction pooler never answers pipelined queries, so send one at a time per connection.
+    // The timeout (seconds) turns any other stalled query into an error instead of a page that never loads.
+    const client = postgres(url, { prepare: false, max: 5, idle_timeout: 20, max_pipeline: 1, query_timeout: 20 });
+    return drizzle(client, { schema });
+  }
   if (process.env.VERCEL) throw new Error("DATABASE_URL is not set. Connect a Postgres database in Vercel.");
 
   // Local development without Postgres. Loaded at runtime so production never ships it.
