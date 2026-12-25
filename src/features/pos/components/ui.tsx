@@ -1,7 +1,20 @@
 "use client";
 
-import { useEffect, useRef, type ReactNode } from "react";
-import { Button, Input, Notice } from "@/components/ui";
+import { X } from "lucide-react";
+import { useEffect, useRef, type ComponentProps, type ReactNode } from "react";
+import { Input as BaseInput, Notice, Select as BaseSelect } from "@/components/ui";
+import { cn } from "@/lib/cn";
+import { posButton, type ButtonLook } from "../look";
+
+export function Button({ variant, className, type = "button", ...props }: ComponentProps<"button"> & { variant?: ButtonLook }) {
+  return <button type={type} className={posButton(variant, className)} {...props} />;
+}
+export const Input = ({ className, ...props }: ComponentProps<"input">) => (
+  <BaseInput className={cn("min-h-12 rounded-xl border-ink/15", className)} {...props} />
+);
+export const Select = ({ className, ...props }: ComponentProps<"select">) => (
+  <BaseSelect className={cn("min-h-12 rounded-xl border-ink/15", className)} {...props} />
+);
 
 /** A whole-rupiah field that shows thousands separators while typing. */
 export function MoneyInput({ id, value, onChange, autoFocus }: { id: string; value: number | null; onChange: (n: number | null) => void; autoFocus?: boolean }) {
@@ -40,11 +53,11 @@ export function Modal({ title, onClose, children }: { title: string; onClose: ()
         e.preventDefault();
         onClose();
       }}
-      className="m-auto max-h-[92dvh] w-[min(34rem,94vw)] overflow-y-auto rounded-xl bg-white p-5 text-ink shadow-xl backdrop:bg-black/50"
+      className="m-auto max-h-[92dvh] w-[min(30rem,94vw)] overflow-y-auto rounded-2xl bg-surface p-6 text-ink backdrop:bg-ink/40"
     >
       <div className="mb-4 flex items-center justify-between gap-4">
-        <h2 className="text-xl font-semibold">{title}</h2>
-        <Button variant="ghost" onClick={onClose}>Close</Button>
+        <h2 className="text-xl font-semibold tracking-tight">{title}</h2>
+        <Button variant="ghost" aria-label="Close" className="-mr-3 size-12 px-0" onClick={onClose}><X className="size-5" strokeWidth={1.75} /></Button>
       </div>
       {children}
     </dialog>
@@ -53,5 +66,5 @@ export function Modal({ title, onClose, children }: { title: string; onClose: ()
 
 export function ErrorNote({ children }: { children: ReactNode }) {
   if (!children) return null;
-  return <Notice tone="danger">{children}</Notice>;
+  return <Notice tone="danger" className="rounded-xl">{children}</Notice>;
 }

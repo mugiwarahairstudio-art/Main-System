@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { CloseDrawer, OpenDrawer } from "@/features/pos/components/drawer";
 import { getPosContext } from "@/features/pos/context";
+import { PANEL } from "@/features/pos/look";
 import { getShiftReport } from "@/features/pos/queries";
 import { METHOD_LABEL } from "@/features/pos/schemas";
 import { differenceText } from "@/features/pos/calc";
@@ -15,20 +16,20 @@ async function Content() {
   if (!location) return null;
   const { shift, closed } = await getShiftReport(location.id);
   return (
-    <div className="mx-auto max-w-4xl space-y-6 p-4">
-      <h1 className="text-2xl font-semibold">Cash drawer</h1>
+    <div className="mx-auto max-w-5xl space-y-6 p-4 lg:p-8">
+      <h1 className="text-2xl font-semibold tracking-tight">Cash drawer</h1>
       {shift ? (
         <div className="grid gap-4 md:grid-cols-2">
-          <section className="rounded-xl border border-line bg-white p-4">
-            <h2 className="mb-3 font-semibold">Since {shift.opened}{shift.openedBy ? `, opened by ${shift.openedBy}` : ""}</h2>
+          <section className={`${PANEL} p-5 lg:p-6`}>
+            <h2 className="mb-4 text-[15px] font-semibold">Since {shift.opened}{shift.openedBy ? `, opened by ${shift.openedBy}` : ""}</h2>
             <dl className="space-y-2 tabular-nums">
               <Line label="Paid sales" value={String(shift.salesCount)} />
               {shift.methods.map((m) => <Line key={m.method} label={METHOD_LABEL[m.method]} value={formatIDR(m.totalIdr)} />)}
               <Line label="Tips included" value={formatIDR(shift.tipsIdr)} />
             </dl>
           </section>
-          <section className="rounded-xl border border-line bg-white p-4">
-            <h2 className="mb-3 font-semibold">Close the drawer</h2>
+          <section className={`${PANEL} p-5 lg:p-6`}>
+            <h2 className="mb-4 text-[15px] font-semibold">Close the drawer</h2>
             <dl className="mb-4 space-y-2 tabular-nums">
               <Line label="Cash at opening" value={formatIDR(shift.openingCashIdr)} />
               <Line label="Cash taken, less refunds" value={formatIDR(shift.cashIdr)} />
@@ -38,15 +39,15 @@ async function Content() {
           </section>
         </div>
       ) : (
-        <section className="rounded-xl border border-line bg-white p-4"><OpenDrawer /></section>
+        <section className={`${PANEL} p-5 lg:p-6`}><OpenDrawer /></section>
       )}
       {closed.length > 0 && (
         <section>
-          <h2 className="mb-2 font-semibold">Last closings</h2>
-          <div className="overflow-x-auto rounded-xl border border-line bg-white">
+          <h2 className="mb-3 text-[15px] font-semibold">Last closings</h2>
+          <div className={`${PANEL} overflow-x-auto px-2`}>
             <table className="w-full text-left">
-              <thead className="border-b border-line text-sm text-ink-soft"><tr>{["Closed", "Expected", "Counted", "Result"].map((h) => <th key={h} className="px-4 py-2 font-medium">{h}</th>)}</tr></thead>
-              <tbody className="divide-y divide-line tabular-nums">
+              <thead className="border-b border-line/70 text-sm text-ink-soft"><tr>{["Closed", "Expected", "Counted", "Result"].map((h) => <th key={h} className="px-4 py-2 font-medium">{h}</th>)}</tr></thead>
+              <tbody className="divide-y divide-line/70 tabular-nums">
                 {closed.map((c) => (
                   <tr key={c.id}>
                     <td className="px-4 py-3">{c.closed}</td><td className="px-4 py-3">{formatIDR(c.expectedCashIdr)}</td>

@@ -2,17 +2,17 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 
 export const inputCls =
-  "w-full rounded-ui border border-line bg-white px-3 py-2 text-sm text-ink outline-none focus:border-ink focus:ring-1 focus:ring-ink disabled:bg-paper";
+  "w-full min-h-10 rounded-xl border border-ink/15 bg-surface px-3 py-2 text-sm text-ink outline-none transition-colors hover:border-ink/30 focus:border-ink focus:ring-1 focus:ring-ink disabled:bg-paper";
 export const btn =
-  "inline-flex items-center justify-center rounded-ui bg-ink px-3.5 py-2 text-sm font-semibold text-white hover:bg-ink/88 disabled:opacity-50";
+  "inline-flex min-h-10 items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-ink px-4 text-sm font-semibold transition-colors text-white hover:bg-ink/88 disabled:opacity-50";
 export const btnGhost =
-  "inline-flex items-center justify-center rounded-ui border border-line bg-white px-3 py-1.5 text-sm font-medium text-ink hover:bg-ink/10 disabled:opacity-50";
+  "inline-flex min-h-9 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border border-ink/15 bg-surface px-3 text-sm font-medium text-ink transition-colors hover:bg-ink/5 disabled:opacity-50";
 
 export function PageHeader({ title, sub, children }: { title: string; sub?: ReactNode; children?: ReactNode }) {
   return (
-    <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
+    <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
       <div>
-        <h1 className="font-display text-2xl">{title}</h1>
+        <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
         {sub && <p className="mt-1 text-sm text-ink-soft">{sub}</p>}
       </div>
       <div className="flex flex-wrap items-center gap-2">{children}</div>
@@ -21,10 +21,10 @@ export function PageHeader({ title, sub, children }: { title: string; sub?: Reac
 }
 export function Card({ title, action, children, className = "" }: { title?: string; action?: ReactNode; children: ReactNode; className?: string }) {
   return (
-    <section className={`min-w-0 rounded-lg border border-line bg-white p-5 ${className}`}>
+    <section className={`min-w-0 rounded-xl border border-line bg-surface p-5 lg:p-6 ${className}`}>
       {title && (
         <div className="mb-4 flex items-center justify-between gap-3">
-          <h2 className="text-base font-semibold">{title}</h2>
+          <h2 className="text-[15px] font-semibold">{title}</h2>
           {action}
         </div>
       )}
@@ -32,11 +32,15 @@ export function Card({ title, action, children, className = "" }: { title?: stri
     </section>
   );
 }
+/** Headline numbers side by side in one panel, split by hairlines. */
+export function Stats({ children }: { children: ReactNode }) {
+  return <div className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-line bg-line xl:grid-cols-4">{children}</div>;
+}
 export function Stat({ label, value, hint }: { label: string; value: string; hint?: ReactNode }) {
   return (
-    <div className="rounded-lg border border-line bg-white p-4">
+    <div className="min-w-0 bg-surface p-4 lg:px-6 lg:py-5">
       <p className="text-sm text-ink-soft">{label}</p>
-      <p className="mt-1 whitespace-nowrap text-base font-semibold sm:text-2xl">{value}</p>
+      <p className="mt-1.5 whitespace-nowrap text-base font-semibold tracking-tight tabular-nums sm:text-2xl">{value}</p>
       {hint && <p className="mt-1 text-xs text-ink-soft">{hint}</p>}
     </div>
   );
@@ -47,9 +51,9 @@ export function Table({ cols, rows, empty }: { cols: (string | Column)[]; rows: 
   const cs = cols.map((c) => (typeof c === "string" ? { label: c } : c)) as Column[];
   return (
     <div className="overflow-x-auto">
-      <table className="w-full text-sm">
+      <table className={`w-full text-sm ${cs.length > 4 ? "min-w-[40rem]" : ""}`}>
         <thead>
-          <tr className="border-b border-line text-left text-ink-soft">
+          <tr className="border-b border-line text-left text-xs text-ink-soft">
             {cs.map((c, i) => (
               <th key={i} className={`whitespace-nowrap py-2 pr-4 font-medium last:pr-0 ${c.right ? "text-right" : ""}`}>{c.label}</th>
             ))}
@@ -57,9 +61,9 @@ export function Table({ cols, rows, empty }: { cols: (string | Column)[]; rows: 
         </thead>
         <tbody>
           {rows.map((r) => (
-            <tr key={r.key} className="border-b border-line last:border-0">
+            <tr key={r.key} className="border-b border-line/70 last:border-0">
               {r.cells.map((cell, i) => (
-                <td key={i} className={`py-2.5 pr-4 align-middle last:pr-0 ${cs[i]?.right ? "whitespace-nowrap text-right tabular-nums" : ""}`}>{cell}</td>
+                <td key={i} className={`py-3 pr-4 align-middle last:pr-0 ${cs[i]?.right ? "whitespace-nowrap text-right tabular-nums" : ""}`}>{cell}</td>
               ))}
             </tr>
           ))}
@@ -96,17 +100,17 @@ const TONES: Record<string, string> = {
 export const statusLabel = (s: string) => (s.charAt(0).toUpperCase() + s.slice(1)).replace("_", " ");
 export function Badge({ status }: { status: string }) {
   return (
-    <span className={`inline-block whitespace-nowrap rounded px-2 py-0.5 text-xs font-medium ${TONES[status] ?? "bg-paper text-ink"}`}>
+    <span className={`inline-block whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-medium ${TONES[status] ?? "bg-ink/6 text-ink-soft"}`}>
       {statusLabel(status)}
     </span>
   );
 }
 export function Tabs({ items, active }: { items: { key: string; label: string; href: string }[]; active: string }) {
   return (
-    <div className="flex flex-wrap gap-1 rounded-ui border border-line bg-white p-0.5">
+    <div className="flex max-w-full gap-0.5 overflow-x-auto rounded-xl bg-ink/6 p-1">
       {items.map((t) => (
         <Link key={t.key} href={t.href} aria-current={t.key === active ? "page" : undefined}
-          className={`rounded px-2.5 py-1 text-sm ${t.key === active ? "bg-ink text-white" : "text-ink hover:bg-ink/10"}`}>
+          className={`whitespace-nowrap rounded-lg px-3 py-1 text-sm transition-colors ${t.key === active ? "bg-surface font-medium text-ink shadow-sm" : "text-ink-soft hover:text-ink"}`}>
           {t.label}
         </Link>
       ))}
@@ -125,7 +129,7 @@ export function BarList({ rows, empty }: { rows: { key: string; label: string; v
             <span className="min-w-0 truncate">{r.label}{r.note && <span className="text-ink-soft"> · {r.note}</span>}</span>
             <span className="tabular-nums">{r.display}</span>
           </div>
-          <div className="mt-1 h-2"><div className="h-2 rounded-r bg-[#257de0]" style={{ width: `${Math.max(0, (r.value / max) * 100)}%` }} /></div>
+          <div className="mt-1.5 h-1.5"><div className="h-1.5 rounded-r bg-[#257de0]" style={{ width: `${Math.max(0, (r.value / max) * 100)}%` }} /></div>
         </li>
       ))}
     </ul>

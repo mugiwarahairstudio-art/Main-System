@@ -54,7 +54,7 @@ function Dialog({ title, action, children, submit, close }: { title: string; act
   }, []);
   return (
     <dialog ref={ref} aria-label={title} onCancel={(e) => { e.preventDefault(); if (!pending) close(); }}
-      className="m-auto max-h-[90vh] w-[min(34rem,calc(100vw-2rem))] overflow-y-auto rounded-lg whitespace-normal bg-white p-6 text-left text-ink shadow-xl backdrop:bg-ink/50">
+      className="m-auto max-h-[90vh] w-[min(34rem,calc(100vw-2rem))] overflow-y-auto rounded-2xl whitespace-normal bg-surface p-6 text-left text-ink shadow-xl backdrop:bg-ink/40">
       <h2 className="mb-4 text-lg font-semibold">{title}</h2>
       <form onSubmit={onSubmit} className="space-y-4">
         {children}

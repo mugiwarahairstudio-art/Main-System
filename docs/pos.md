@@ -1,5 +1,5 @@
 # POS notes
-Paths: `src/app/pos`, `src/features/pos`. No npm packages added, no schema changes. Built on scaffold.tar.gz of 25 Dec 04:39 UTC.
+Paths: `src/app/pos`, `src/features/pos`. No npm packages added, no schema changes. Version 2, restyled to LOOK.md, built on app.tar.gz of 25 Dec 04:45 UTC. Delete both old folders before extracting.
 - Routes: /pos (register), /pos/sales?date=YYYY-MM-DD, /pos/drawer, /pos/receipt/[id].
 - Uses getSettings(): taxRatePct, taxLabel, receiptHeader, receiptFooter. Uses SITE.name from src/content/site.ts.
 - An open cash drawer (shift) is needed to take any payment. Refunds need role owner or manager.

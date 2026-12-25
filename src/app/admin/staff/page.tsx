@@ -11,7 +11,7 @@ import { Card, Check, Field, inputCls, PageHeader, Table } from "@/features/admi
 export default async function StaffPage() {
   const ctx = await adminContext();
   const [rows, off] = await Promise.all([
-    db.select().from(staff).where(inArray(staff.locationId, ctx.ids)).orderBy(desc(staff.active), asc(staff.locationId), asc(staff.name)),
+    db.select().from(staff).where(inArray(staff.locationId, ctx.ids)).orderBy(desc(staff.active), asc(staff.name)),
     db.select({ off: timeOff, name: staff.name }).from(timeOff).innerJoin(staff, eq(staff.id, timeOff.staffId))
       .where(and(inArray(staff.locationId, ctx.ids), gt(timeOff.endsAt, new Date()))).orderBy(asc(timeOff.startsAt)),
   ]);

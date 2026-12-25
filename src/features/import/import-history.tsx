@@ -21,7 +21,7 @@ export function ImportHistory({ batches }: { batches: Batch[] }) {
 
   return (
     <section className="mt-10">
-      <h2 className="mb-3 text-lg font-semibold">Earlier imports</h2>
+      <h2 className="mb-3 text-[15px] font-semibold">Earlier imports</h2>
       {(outcome.error || outcome.message) && (
         <Notice tone={outcome.error ? "danger" : "ok"} className="mb-3">
           {outcome.error ?? outcome.message}

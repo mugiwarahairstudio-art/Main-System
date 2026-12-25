@@ -3,8 +3,7 @@
 import { useEffect, useState, useTransition } from "react";
 import { addClientAction, findClientsAction } from "../actions";
 import type { Client } from "../queries";
-import { Button, Input } from "@/components/ui";
-import { ErrorNote, Modal } from "./ui";
+import { Button, ErrorNote, Input, Modal } from "./ui";
 
 export function ClientDialog({ onPick, onClose }: { onPick: (c: Client) => void; onClose: () => void }) {
   const [term, setTerm] = useState("");
@@ -62,10 +61,10 @@ export function ClientDialog({ onPick, onClose }: { onPick: (c: Client) => void;
         ) : (
           <>
             {found && found.term === q && (
-              <ul className="divide-y divide-line">
+              <ul className="divide-y divide-line/70">
                 {found.rows.map((c) => (
                   <li key={c.id}>
-                    <button type="button" className="flex min-h-12 w-full items-center justify-between gap-3 rounded px-2 text-left hover:bg-paper" onClick={() => onPick(c)}>
+                    <button type="button" className="flex min-h-12 w-full items-center justify-between gap-3 rounded-xl px-3 text-left hover:bg-ink/5" onClick={() => onPick(c)}>
                       <span className="font-medium">{c.name}</span><span className="text-sm text-ink-soft">{c.phone}</span>
                     </button>
                   </li>

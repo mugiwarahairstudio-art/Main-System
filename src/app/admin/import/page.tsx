@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { asc } from "drizzle-orm";
-import { PageHeader } from "@/components/ui";
 import { db } from "@/db";
 import { locations } from "@/db/schema";
 import { ImportHistory } from "@/features/import/import-history";
@@ -20,7 +19,7 @@ export default async function ImportPage() {
   ]);
   return (
     <>
-      <PageHeader title="Import from your old POS" />
+      <h1 className="mb-6 text-2xl font-semibold tracking-tight">Import from your old POS</h1>
       <ImportScreen locations={places} />
       <ImportHistory batches={history.map((b) => ({ ...b, createdAt: formatDateTime(b.createdAt) }))} />
     </>

@@ -8,7 +8,7 @@ import { ModalForm } from "@/features/admin/modal-form";
 import { expensesIn, itemBreakdown, paymentsByMethod, salesTotals } from "@/features/admin/queries";
 import { RangePicker } from "@/features/admin/range-picker";
 import { RevenueChart } from "@/features/admin/revenue-chart";
-import { BarList, btnGhost, Card, Field, inputCls, PageHeader, Stat, Table } from "@/features/admin/ui";
+import { BarList, btnGhost, Card, Field, inputCls, PageHeader, Stat, Stats, Table } from "@/features/admin/ui";
 
 const METHODS: Record<string, string> = { cash: "Cash", card: "Card", qris: "QRIS", transfer: "Bank transfer", other: "Other" };
 type Expense = Awaited<ReturnType<typeof expensesIn>>[number];
@@ -55,12 +55,12 @@ export default async function Financials({ searchParams }: { searchParams: Promi
         <a href={`/admin/financials/export?from=${r.from}&to=${r.to}`} className={btnGhost}>Download CSV</a>
       </PageHeader>
       <RangePicker base="/admin/financials" range={r} />
-      <div className="mt-4 grid grid-cols-2 gap-4 xl:grid-cols-4">
+      <div className="mt-4"><Stats>
         <Stat label="Revenue" value={formatIDR(tot.revenue)} hint={change === null ? "No sales in the period before" : `${change >= 0 ? "Up" : "Down"} ${Math.abs(change)}% on the ${n === 1 ? "day" : `${n} days`} before`} />
         <Stat label="Estimated profit" value={formatIDR(tot.net - commission - costs)} hint="After commission and expenses" />
         <Stat label="Paid sales" value={String(tot.count)} />
         <Stat label="Average sale" value={formatIDR(tot.count ? Math.round(tot.revenue / tot.count) : 0)} />
-      </div>
+      </Stats></div>
       <Card title={`Revenue by ${chart.unit}`} className="mt-4"><RevenueChart points={chart.points} series={chart.series} /></Card>
       <div className="mt-4 grid gap-4 lg:grid-cols-2">
         <Card title="Profit estimate">

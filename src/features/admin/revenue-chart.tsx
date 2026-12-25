@@ -67,7 +67,7 @@ export function RevenueChart({ points, series }: { points: ChartPoint[]; series:
           })}
         </svg>
         {hover !== null && points[hover] && (
-          <div className="pointer-events-none absolute top-0 z-10 rounded-ui border border-line bg-white px-3 py-2 text-xs shadow-md"
+          <div className="pointer-events-none absolute top-0 z-10 rounded-xl border border-line bg-surface px-3 py-2 text-xs shadow-md"
             style={{ left: `${((L + slot * (hover + 0.5)) / W) * 100}%`, transform: `translateX(${hover > points.length / 2 ? "-105%" : "5%"})` }}>
             <p className="font-semibold">{points[hover].label}</p>
             {series.map((s) => <p key={s.id} className="whitespace-nowrap">{s.name}: {formatIDR(points[hover].values[s.id] ?? 0)}</p>)}

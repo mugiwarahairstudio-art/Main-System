@@ -3,8 +3,7 @@
 import { useState, useTransition } from "react";
 import { formatIDR } from "@/lib/money";
 import { refundSaleAction } from "../actions";
-import { Button } from "@/components/ui";
-import { ErrorNote, Modal } from "./ui";
+import { Button, ErrorNote, Modal } from "./ui";
 
 export function RefundButton({ saleId, receiptNo, totalIdr, allCash }: { saleId: string; receiptNo: string; totalIdr: number; allCash: boolean }) {
   const [open, setOpen] = useState(false);

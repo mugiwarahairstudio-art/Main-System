@@ -118,14 +118,14 @@ export function ImportScreen({ locations }: { locations: { id: string; name: str
         <legend className="mb-3 text-sm text-ink-soft">
           Import in this order, so each sale finds its service, staff member and customer. You can run the same file again safely: what is already here is skipped.
         </legend>
-        <div className="grid gap-2 sm:grid-cols-3 lg:grid-cols-5">
+        <div className="grid gap-1 rounded-xl bg-ink/6 p-1 sm:grid-cols-3 lg:grid-cols-5">
           {IMPORT_KINDS.map((k, i) => (
             <button
               key={k}
               type="button"
               aria-pressed={k === kind}
               onClick={() => reset(k)}
-              className={cn("rounded-ui border px-4 py-3 text-left font-semibold", k === kind ? "border-ink bg-ink text-white" : "border-line bg-surface hover:border-ink")}
+              className={cn("min-h-10 rounded-lg px-4 py-2 text-left text-sm font-semibold", k === kind ? "bg-surface text-ink shadow-sm" : "text-ink-soft hover:text-ink")}
             >
               <span className="mr-2 tabular-nums opacity-70">{i + 1}</span>
               {KIND_INFO[k].title}
@@ -213,7 +213,7 @@ export function ImportScreen({ locations }: { locations: { id: string; name: str
       {result && !saved && (
         <>
           <Card className="space-y-4">
-            <h2 className="text-lg font-semibold">Check the columns</h2>
+            <h2 className="text-[15px] font-semibold">Check the columns</h2>
             {result.missing.length > 0 && <Notice tone="warn">Choose a column for: {result.missing.join(", ")}.</Notice>}
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {result.sheets.length > 1 && (
@@ -280,7 +280,7 @@ export function ImportScreen({ locations }: { locations: { id: string; name: str
 
           {result.missing.length === 0 && (
             <Card className={cn("space-y-4", busy === "checking" && "opacity-60")} aria-busy={busy === "checking"}>
-              <h2 className="text-lg font-semibold">Preview</h2>
+              <h2 className="text-[15px] font-semibold">Preview</h2>
               <p>
                 <strong>{count(result.counts.create)}</strong> to add
                 {result.counts.update > 0 && (

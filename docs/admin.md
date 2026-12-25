@@ -1,6 +1,6 @@
 # Admin notes
 Paths: `src/app/admin` (except `import`), `src/features/admin`. No npm packages added, no schema changes.
-Built and tested on app.tar.gz of 25 Dec 04:44 UTC together with the POS, on Postgres 16.
+Built and tested with the website, POS and import together on Postgres 16. Look: /mnt/project-files/build/LOOK.md (white side nav, icons from lucide-react).
 - Routes: /admin, bookings, bookings/new, customers, financials (+ /export CSV), sales, sales/[id], shifts, services, products, staff (+ time off),
   locations, team (logins), settings (tax and receipts). The nav links to /admin/import, /pos and /.
 - `src/app/admin/layout.tsx` wraps /admin/import too and lets in owners and managers. The import page must check its own role; its link shows to owners only.

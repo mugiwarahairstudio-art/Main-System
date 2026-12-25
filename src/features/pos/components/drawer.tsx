@@ -3,8 +3,7 @@
 import { useState, useTransition } from "react";
 import { differenceText } from "../calc";
 import { closeShiftAction, openShiftAction } from "../actions";
-import { Button } from "@/components/ui";
-import { ErrorNote, MoneyInput } from "./ui";
+import { Button, ErrorNote, MoneyInput } from "./ui";
 
 export function OpenDrawer() {
   const [cash, setCash] = useState<number | null>(null);

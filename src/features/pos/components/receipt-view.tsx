@@ -6,7 +6,7 @@ import { SITE } from "@/content/site";
 import type { Settings } from "@/lib/settings";
 import type { Receipt } from "../queries";
 import { METHOD_LABEL } from "../schemas";
-import { Button } from "@/components/ui";
+import { Button } from "./ui";
 
 const KEY = "pos-paper";
 const listeners = new Set<() => void>();
@@ -47,19 +47,20 @@ export function ReceiptView({ receipt, settings }: { receipt: Receipt; settings:
       <style>{`@media print {
         @page { size: ${paper}mm ${heightMm}mm; margin: 0; }
         html, body { background: #fff !important; margin: 0 !important; padding: 0 !important; min-height: 0 !important; height: auto !important; }
-        .pos-receipt { margin: 0 auto !important; padding: 2mm 0 !important; border: 0 !important; box-shadow: none !important; }
+        .pos-receipt { margin: 0 auto !important; padding: 2mm 0 !important; border: 0 !important; box-shadow: none !important; outline: 0 !important; }
       }`}</style>
 
       <div className="mb-4 flex flex-wrap items-center justify-center gap-2 print:hidden">
         <Button onClick={() => window.print()} className="min-h-14 px-8 text-lg">{sale.status === "open" ? "Print bill" : "Print receipt"}</Button>
-        <div role="group" aria-label="Paper width" className="flex gap-1">
+        <div role="group" aria-label="Paper width" className="flex rounded-xl bg-ink/6 p-1">
           {([58, 80] as const).map((w) => (
-            <Button key={w} variant={w === paper ? "primary" : "outline"} aria-pressed={w === paper} onClick={() => setPaper(w)}>{w} mm</Button>
+            <button key={w} type="button" aria-pressed={w === paper} onClick={() => setPaper(w)}
+              className={`min-h-12 rounded-lg px-4 font-medium ${w === paper ? "bg-surface text-ink" : "text-ink-soft hover:text-ink"}`}>{w} mm</button>
           ))}
         </div>
       </div>
 
-      <div ref={ref} className="pos-receipt mx-auto box-border border border-line bg-white py-4 font-mono text-black shadow-sm"
+      <div ref={ref} className="pos-receipt mx-auto box-border rounded-sm bg-white py-4 ring-1 ring-ink/6 outline-8 outline-white font-mono text-black"
         style={{ width: `${PRINTABLE[paper]}mm`, fontSize: paper === 58 ? 11 : 13, lineHeight: 1.4 }}>
         <div className="text-center">
           <p className="font-bold" style={{ fontSize: "1.25em" }}>{SITE.name}</p>

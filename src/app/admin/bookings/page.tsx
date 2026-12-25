@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ChevronLeft, ChevronRight, Plus } from "lucide-react";
 import { formatIDR } from "@/lib/money";
 import { adminContext } from "@/features/admin/access";
 import { moveBooking, setBookingStatus } from "@/features/admin/actions";
@@ -35,13 +36,13 @@ export default async function Bookings({ searchParams }: { searchParams: Promise
   return (
     <>
       <PageHeader title="Bookings" sub={`${view === "day" ? fmtDay(date, { weekday: "long", day: "numeric", month: "long", year: "numeric" }) : `${fmtDay(from)} to ${fmtDay(to)}`}, ${ctx.selected?.name ?? "all locations"}`}>
-        <Link href={`/admin/bookings/new?date=${date}`} className={btn}>New booking</Link>
+        <Link href={`/admin/bookings/new?date=${date}`} className={btn}><Plus className="size-4" aria-hidden />New booking</Link>
       </PageHeader>
       <div className="mb-4 flex flex-wrap items-center gap-2">
         <Tabs active={view} items={[["day", "Day"], ["week", "Week"], ["list", "List"]].map(([key, label]) => ({ key, label, href: href({ view: key }) }))} />
-        <Link className={btnGhost} href={href({ date: addDays(date, -jump) })}>Previous</Link>
+        <Link className={btnGhost} aria-label="Previous" href={href({ date: addDays(date, -jump) })}><ChevronLeft className="size-4" aria-hidden /></Link>
         <Link className={btnGhost} href={href({ date: today() })}>Today</Link>
-        <Link className={btnGhost} href={href({ date: addDays(date, jump) })}>Next</Link>
+        <Link className={btnGhost} aria-label="Next" href={href({ date: addDays(date, jump) })}><ChevronRight className="size-4" aria-hidden /></Link>
         <form className="flex gap-2"><input type="hidden" name="view" value={view} /><input key={date} type="date" name="date" aria-label="Go to date" defaultValue={date} className={inputCls} /><button className={btnGhost}>Go</button></form>
       </div>
       {open && (
@@ -78,7 +79,7 @@ export default async function Bookings({ searchParams }: { searchParams: Promise
           {Array.from({ length: 7 }, (_, i) => addDays(from, i)).map((d) => {
             const own = rows.filter((b) => dayKey(b.startsAt) === d);
             return (
-              <section key={d} className={`min-w-0 rounded-lg border bg-white p-2 ${d === today() ? "border-ink" : "border-line"}`}>
+              <section key={d} className={`min-w-0 rounded-xl border bg-surface p-3 ${d === today() ? "border-ink" : "border-line"}`}>
                 <h2 className="mb-2 text-sm font-semibold"><Link href={href({ date: d, view: "day" })}>{fmtDay(d)}</Link></h2>
                 {own.length === 0 && <p className="text-xs text-ink-soft">No bookings</p>}
                 <ul className="space-y-1">{own.map((b) => <li key={b.id}><Link href={href({ booking: b.id })} className={`block rounded border-l-4 px-2 py-1 text-xs ${BLOCK[b.status] ?? "border-line bg-paper text-ink-soft line-through"}`}><span className="font-medium">{fmtTime(b.startsAt)}</span> {b.customer?.name ?? "Walk-in"}<span className="block truncate text-ink-soft">{b.staffName}</span></Link></li>)}</ul>
@@ -108,7 +109,7 @@ function DayGrid({ rows, team, href, selected, locationName }: { rows: BookingRo
   const hours = Array.from({ length: last - first }, (_, i) => first + i);
   return (
     <>
-      <div className="overflow-x-auto rounded-lg border border-line bg-white">
+      <div className="overflow-x-auto rounded-xl border border-line bg-surface">
         <div className="flex min-w-max">
           <div className="sticky left-0 z-10 w-14 shrink-0 bg-white pt-12">
             {hours.map((h) => <div key={h} className="pr-2 text-right text-xs text-ink-soft" style={{ height: 60 * PX_PER_MIN }}>{String(h % 24).padStart(2, "0")}:00</div>)}
@@ -120,7 +121,7 @@ function DayGrid({ rows, team, href, selected, locationName }: { rows: BookingRo
                 {hours.map((h) => <div key={h} className="border-t border-line" style={{ height: 60 * PX_PER_MIN }} />)}
                 {shown.filter((b) => (b.staffId ?? "") === c.id).map((b) => (
                   <Link key={b.id} href={href(b.id)} style={{ top: (minuteOfDay(b.startsAt) - first * 60) * PX_PER_MIN + 1, height: Math.max(24, (endOf(b) - minuteOfDay(b.startsAt)) * PX_PER_MIN - 2) }}
-                    className={`absolute inset-x-1 overflow-hidden rounded border-l-4 px-2 py-1 text-xs hover:shadow ${BLOCK[b.status]} ${selected === b.id ? "ring-2 ring-ink" : ""}`}>
+                    className={`absolute inset-x-1 overflow-hidden rounded-lg border-l-[3px] px-2 py-1 text-xs hover:brightness-95 ${BLOCK[b.status]} ${selected === b.id ? "ring-2 ring-ink" : ""}`}>
                     <span className="font-semibold">{fmtTime(b.startsAt)} {b.customer?.name ?? "Walk-in"}</span>
                     <span className="block truncate text-ink">{b.services.map((s) => s.name).join(", ")}</span>
                   </Link>

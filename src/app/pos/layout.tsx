@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import { logout } from "@/app/login/actions";
-import { Button } from "@/components/ui";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { LocationChooser, LocationSwitch, PosNav } from "@/features/pos/components/location";
 import { getPosContext } from "@/features/pos/context";
+import { posButton } from "@/features/pos/look";
 
 export const metadata: Metadata = { title: "POS", robots: { index: false } };
 
@@ -23,18 +23,22 @@ async function Shell({ children }: { children: ReactNode }) {
   const { user, location, choices } = await getPosContext();
   if (!location) return <LocationChooser choices={choices} />;
   return (
-    <>
-      <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-line bg-white px-4 py-2 print:hidden">
+    <div className="lg:flex">
+      {/* A rail beside the register on tablets and computers, a bar at the bottom on phones. */}
+      <aside className="z-20 border-line bg-surface max-lg:fixed max-lg:inset-x-0 max-lg:bottom-0 max-lg:border-t max-lg:p-1 lg:sticky lg:top-0 lg:flex lg:h-dvh lg:w-20 lg:shrink-0 lg:flex-col lg:items-stretch lg:border-r lg:p-2 print:hidden">
+        <Link href="/pos" aria-label="Mugiwara POS" className="mx-auto mb-4 mt-2 grid size-10 place-items-center rounded-xl bg-straw text-lg font-semibold max-lg:hidden">M</Link>
         <PosNav />
-        <div className="flex items-center gap-3">
-          {choices.length > 1 ? <LocationSwitch choices={choices} current={location.id} /> : <span className="font-medium">{location.name}</span>}
-          <span className="text-ink-soft">{user.name}</span>
-          {user.role !== "cashier" && <Link href="/admin" className="flex min-h-11 items-center text-ink-soft underline-offset-4 hover:underline">Admin</Link>}
-          <form action={logout}><Button type="submit" variant="ghost" className="whitespace-nowrap">Sign out</Button></form>
-        </div>
-      </header>
-      {/* The key drops a half-made check when the location changes: its barbers belong to the other one. */}
-      <main key={location.id}>{children}</main>
-    </>
+      </aside>
+      <div className="min-w-0 flex-1 max-lg:pb-20 print:pb-0">
+        <header className="flex min-h-14 items-center gap-2 border-b border-line bg-surface px-4 py-1.5 lg:px-6 print:hidden">
+          {choices.length > 1 ? <LocationSwitch choices={choices} current={location.id} /> : <span className="font-semibold">{location.name}</span>}
+          <span className="ml-auto truncate text-sm text-ink-soft max-sm:hidden">{user.name}</span>
+          {user.role !== "cashier" && <Link href="/admin" className={posButton("ghost", "min-h-11 text-sm max-sm:ml-auto")}>Admin</Link>}
+          <form action={logout} className={user.role === "cashier" ? "max-sm:ml-auto" : ""}><button className={posButton("ghost", "min-h-11 whitespace-nowrap text-sm")}>Sign out</button></form>
+        </header>
+        {/* The key drops a half-made check when the location changes: its staff belong to the other one. */}
+        <main key={location.id}>{children}</main>
+      </div>
+    </div>
   );
 }

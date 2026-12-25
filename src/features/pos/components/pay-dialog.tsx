@@ -1,11 +1,11 @@
 "use client";
 
+import { ArrowLeftRight, Banknote, CreditCard, QrCode } from "lucide-react";
 import { useState } from "react";
 import { formatIDR } from "@/lib/money";
 import { cashSuggestions } from "../calc";
 import { METHOD_LABEL, PAYMENT_METHODS, type PayMethod, type PaymentInput } from "../schemas";
-import { Button, Input } from "@/components/ui";
-import { ErrorNote, Modal, MoneyInput } from "./ui";
+import { Button, ErrorNote, Input, Modal, MoneyInput } from "./ui";
 
 const REFERENCE_LABEL: Record<PayMethod, string> = {
   cash: "",
@@ -13,6 +13,8 @@ const REFERENCE_LABEL: Record<PayMethod, string> = {
   qris: "QRIS reference (optional)",
   transfer: "Transfer reference (optional)",
 };
+
+const ICON = { cash: Banknote, card: CreditCard, qris: QrCode, transfer: ArrowLeftRight };
 
 export function PayDialog({ totalIdr, busy, error, onPay, onClose }: {
   totalIdr: number; busy: boolean; error: string | null; onPay: (p: PaymentInput[]) => void; onClose: () => void;
@@ -45,11 +47,11 @@ export function PayDialog({ totalIdr, busy, error, onPay, onClose }: {
       <div className="space-y-4">
         <div className="flex items-baseline justify-between">
           <span className="text-ink-soft">{taken.length ? "Still to pay" : "To pay"}</span>
-          <span className="text-3xl font-semibold tabular-nums">{formatIDR(due)}</span>
+          <span className="text-3xl font-semibold tracking-tight tabular-nums">{formatIDR(due)}</span>
         </div>
 
         {taken.length > 0 && (
-          <ul className="divide-y divide-line rounded-ui border border-line px-3">
+          <ul className="divide-y divide-line/70 rounded-xl bg-paper px-4">
             {taken.map((p, i) => (
               <li key={i} className="flex items-center justify-between py-1">
                 <span>{METHOD_LABEL[p.method]}</span>
@@ -65,12 +67,15 @@ export function PayDialog({ totalIdr, busy, error, onPay, onClose }: {
         {due > 0 && (
           <>
             <div role="group" aria-label="Payment method" className="grid grid-cols-2 gap-2">
-              {PAYMENT_METHODS.map((m) => (
-                <Button key={m} variant={m === method ? "primary" : "outline"} aria-pressed={m === method} className="min-h-14"
-                  onClick={() => { setMethod(m); setAmount(null); setReference(""); }}>
-                  {METHOD_LABEL[m]}
-                </Button>
-              ))}
+              {PAYMENT_METHODS.map((m) => {
+                const Icon = ICON[m];
+                return (
+                  <Button key={m} variant={m === method ? "chosen" : "outline"} aria-pressed={m === method} className="min-h-14"
+                    onClick={() => { setMethod(m); setAmount(null); setReference(""); }}>
+                    <Icon className="size-5" strokeWidth={1.75} />{METHOD_LABEL[m]}
+                  </Button>
+                );
+              })}
             </div>
             <div>
               <label htmlFor="pay-amount" className="mb-1 block text-sm font-medium">{method === "cash" ? "Cash received" : "Amount"}</label>
@@ -92,7 +97,7 @@ export function PayDialog({ totalIdr, busy, error, onPay, onClose }: {
         )}
 
         {change > 0 && (
-          <p className="flex items-baseline justify-between rounded-ui bg-ok/12 px-3 py-2 text-ink">
+          <p className="flex items-baseline justify-between rounded-xl bg-emerald-100 px-4 py-3 text-emerald-900">
             <span>Change to give back</span><span className="text-xl font-semibold tabular-nums">{formatIDR(change)}</span>
           </p>
         )}

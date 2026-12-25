@@ -66,7 +66,7 @@ export function BookingForm({ locations, services, staff, initial }: Props) {
             {query && !ready && <p className="text-ink-soft">Checking free times…</p>}
             {query && ready && found.failed && <p className="text-danger">Free times could not be loaded. You can still type a time.</p>}
             {query && ready && !found.failed && !found.slots.length && <p className="text-ink-soft">No free times in opening hours on this day.</p>}
-            {query && ready && <div className="flex flex-wrap gap-2">{found.slots.map((s) => <button type="button" key={s.startsAt} aria-pressed={time === s.time} onClick={() => setTime(s.time)} className={`rounded-ui border px-3 py-1.5 tabular-nums ${time === s.time ? "border-ink bg-ink text-white" : "border-line hover:border-ink"}`}>{s.time}</button>)}</div>}
+            {query && ready && <div className="flex flex-wrap gap-2">{found.slots.map((s) => <button type="button" key={s.startsAt} aria-pressed={time === s.time} onClick={() => setTime(s.time)} className={`rounded-xl border px-3 py-1.5 tabular-nums ${time === s.time ? "border-ink bg-ink text-white" : "border-line hover:border-ink"}`}>{s.time}</button>)}</div>}
           </div>
         </Card>
         <Card title="Client">
