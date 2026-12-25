@@ -25,7 +25,7 @@ owner login; read the email and password there, then sign in at `/login`.
 
 - **Owner and managers** use a password for the dashboard. Set it under Logins in the dashboard.
 - **Staff** use a 4-digit code for the POS, also set under Logins. Codes only work on devices an owner or manager has
-  approved: open the POS address on the device and choose "Approve this device". Remove a lost device under Logins.
+  approved: open the POS address on the device and sign in once with a password. Remove a lost device under Logins.
 - Changing `AUTH_SECRET` signs everyone out and clears the approved devices, and staff codes must be set again.
 
 ## Replace the placeholders

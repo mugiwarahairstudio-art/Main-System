@@ -5,7 +5,7 @@ import { Button, Field, Input, Notice, Select } from "@/components/ui";
 import { approveTill, login } from "./actions";
 
 /** On an approved till only the password is asked for; the email stays available for a shared password. */
-export function LoginForm({ passwordOnly, next }: { passwordOnly: boolean; next?: string }) {
+export function LoginForm({ passwordOnly, next, submit = "Sign in" }: { passwordOnly: boolean; next?: string; submit?: string }) {
   const [state, action, pending] = useActionState(login, {});
   const [withEmail, setWithEmail] = useState(!passwordOnly);
   return (
@@ -21,7 +21,7 @@ export function LoginForm({ passwordOnly, next }: { passwordOnly: boolean; next?
         <Input name="password" type="password" autoComplete="current-password" required autoFocus={passwordOnly} className="min-h-12 rounded-xl" />
       </Field>
       <Button type="submit" className="min-h-12 w-full rounded-xl" disabled={pending}>
-        {pending ? "Signing in…" : "Sign in"}
+        {pending ? "Signing in…" : submit}
       </Button>
       {!withEmail && (
         <button type="button" className="min-h-11 w-full text-sm text-ink-soft hover:text-ink" onClick={() => setWithEmail(true)}>
@@ -32,12 +32,17 @@ export function LoginForm({ passwordOnly, next }: { passwordOnly: boolean; next?
   );
 }
 
-export function TillForm({ locations }: { locations: { id: string; name: string }[] }) {
+export function TillForm({ locations, needsCode }: { locations: { id: string; name: string }[]; needsCode: boolean }) {
   const [state, action, pending] = useActionState(approveTill, {});
   return (
     <form action={action} className="space-y-4">
       {state.error && <Notice tone="danger">{state.error}</Notice>}
-      <Field label="Name for this device" hint="So you can recognize it in the list later.">
+      {needsCode && (
+        <Field label="Choose your 4-digit code" hint="You type this to open the POS from now on.">
+          <Input name="code" required inputMode="numeric" pattern="[0-9]{4}" maxLength={4} title="4 digits" autoComplete="off" autoFocus className="min-h-12 rounded-xl text-center text-xl tracking-[0.5em]" />
+        </Field>
+      )}
+      <Field label="Name for this device">
         <Input name="name" required maxLength={60} defaultValue="Front desk" className="min-h-12 rounded-xl" />
       </Field>
       <Field label="Location">
@@ -46,7 +51,7 @@ export function TillForm({ locations }: { locations: { id: string; name: string 
         </Select>
       </Field>
       <Button type="submit" className="min-h-12 w-full rounded-xl" disabled={pending}>
-        {pending ? "Saving…" : "Use this device for the POS"}
+        {pending ? "Saving…" : "Open the POS"}
       </Button>
     </form>
   );

@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { redirect } from "next/navigation";
-import { buttonClass, Notice } from "@/components/ui";
+import { Notice } from "@/components/ui";
 import { isDbConfigured } from "@/db";
 import { getPosSession, getTill } from "@/lib/auth";
 import { LoginFrame } from "../frame";
+import { LoginForm } from "../login-form";
 import { Keypad } from "./keypad";
 
 export const metadata: Metadata = { title: "POS", robots: { index: false } };
@@ -17,9 +17,9 @@ export default async function CodePage() {
   if (await getPosSession()) redirect("/pos");
   if (!(await getTill())) {
     return (
-      <LoginFrame title="This device is not set up yet" tools>
-        <p className="mb-6 text-center text-ink-soft">Staff codes only work on devices the owner or a manager has approved. It takes a minute and is needed once per device.</p>
-        <Link href="/login?next=till" className={buttonClass("primary", "md", "min-h-12 w-full rounded-xl")}>Approve this device</Link>
+      <LoginFrame title="Open the POS">
+        <p className="-mt-3 mb-6 text-center text-ink-soft">First time on this device: sign in once with the owner&apos;s email and password. After that, staff only need their 4-digit code.</p>
+        <LoginForm passwordOnly={false} next="till" submit="Continue" />
       </LoginFrame>
     );
   }
