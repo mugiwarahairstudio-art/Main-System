@@ -4,6 +4,7 @@ import { and, asc, eq } from "drizzle-orm";
 import { db, isDbConfigured } from "@/db";
 import { services, staff, type Location, type Service } from "@/db/schema";
 import { getAvailabilityRange, listLocations, WEB_LEAD_MIN } from "@/lib/booking";
+import { CATEGORY_PHOTOS } from "@/content/photos";
 import { addDays, toBusinessTime, todayStr, weekdayOf, type DateStr } from "@/lib/time";
 
 export type PublicStaff = { id: string; name: string; bio: string | null; photoUrl: string | null; locationId: string };
@@ -53,8 +54,11 @@ export function openToday(location: Location): string {
   return toBusinessTime(new Date()) < hours.close ? `Open today ${hours.open} to ${hours.close}` : "Closed for today";
 }
 
+/** Items grouped by category, in the order set in src/content/photos.ts; unlisted categories come last. */
 export const byCategory = <T extends { category: string }>(items: T[]): [string, T[]][] => {
   const groups = new Map<string, T[]>();
   for (const item of items) groups.set(item.category, [...(groups.get(item.category) ?? []), item]);
-  return [...groups];
+  const order = Object.keys(CATEGORY_PHOTOS);
+  const rank = (category: string) => (order.includes(category) ? order.indexOf(category) : order.length);
+  return [...groups].sort(([a], [z]) => rank(a) - rank(z));
 };

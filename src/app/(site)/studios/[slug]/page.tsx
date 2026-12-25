@@ -46,15 +46,15 @@ export default async function StudioPage({ params }: Props) {
     };
 
   return (
-    <div className="mx-auto max-w-6xl px-5 pt-12 sm:px-8 lg:pt-16">
+    <div className="mx-auto max-w-[84rem] px-5 pt-12 sm:px-10 lg:pt-16">
       {jsonLd && (
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
       )}
-      <h1 className="font-display text-5xl sm:text-6xl">{location.name}</h1>
+      <h1 className="font-display text-5xl sm:text-7xl">{location.name}</h1>
       <div className="mt-8 grid gap-10 lg:grid-cols-[1.5fr_1fr]">
-        <Photo photo={studioPhoto(location.slug)} sizes="(min-width: 1024px) 60vw, 100vw" className="aspect-3/2" />
+        <Photo photo={studioPhoto(location.slug)} sizes="(min-width: 1024px) 60vw, 100vw" className="aspect-[4/3] lg:aspect-[3/2]" priority />
         <div>
-          <Link href={`/book?studio=${location.slug}`} className={buttonClass("accent", "lg", "w-full")}>
+          <Link href={`/book?studio=${location.slug}`} className={buttonClass("primary", "lg", "w-full")}>
             Book here <ArrowRight aria-hidden className="size-5" />
           </Link>
           <p className="mt-7 flex gap-3">
@@ -76,7 +76,7 @@ export default async function StudioPage({ params }: Props) {
               </a>
             </p>
           )}
-          <h2 className="mt-8 border-b-2 border-ink pb-2 font-bold">Opening hours</h2>
+          <h2 className="mt-8 border-b border-ink pb-3 text-lg font-medium">Opening hours</h2>
           <dl>
             {WEEKDAYS.map((d) => {
               const h = location.openingHours[d];
@@ -93,7 +93,7 @@ export default async function StudioPage({ params }: Props) {
 
       {members.length > 0 && (
         <section className="mt-16">
-          <h2 className="font-display text-3xl">Who works here</h2>
+          <h2 className="font-display text-4xl">The team</h2>
           <ul className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
             {members.map((m) => (
               <li key={m.id}>

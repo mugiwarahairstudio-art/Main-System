@@ -27,8 +27,8 @@ export default async function BookingPage({ params }: { params: Promise<{ id: st
   const mapsUrl = location.mapsUrl?.startsWith("https://") ? location.mapsUrl : null;
 
   return (
-    <div className="mx-auto max-w-2xl px-5 pt-12 sm:px-8 lg:pt-16">
-      <h1 className="font-display text-5xl sm:text-6xl">{HEADLINES[booking.status]}</h1>
+    <div className="mx-auto max-w-2xl px-5 pt-12 sm:px-10 lg:pt-16">
+      <h1 className="font-display text-5xl sm:text-7xl">{HEADLINES[booking.status]}</h1>
       {upcoming && (
         <p className="mt-4 text-lg text-ink-soft">
           See you then, {customer}. Save this page: it is where you cancel, and no confirmation message is sent.

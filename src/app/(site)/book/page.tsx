@@ -14,8 +14,8 @@ export default async function BookPage({ searchParams }: { searchParams: Promise
   const [{ studio, service }, { locations, services, team }] = await Promise.all([searchParams, getSiteData()]);
   const today = todayStr();
   return (
-    <div className="mx-auto max-w-6xl px-5 pt-10 sm:px-8 lg:pt-14">
-      <h1 className="font-display mb-8 text-4xl sm:text-5xl">Book your chair</h1>
+    <div className="mx-auto max-w-[84rem] px-5 pt-10 sm:px-10 lg:pt-14">
+      <h1 className="font-display mb-12 text-5xl sm:text-7xl">Book your visit</h1>
       {locations.length && services.length ? (
         <BookingFlow
           // A new link (another studio or service) starts a fresh booking.

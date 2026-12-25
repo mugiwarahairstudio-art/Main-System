@@ -60,12 +60,26 @@
   }
 }
 
-/* The hero hat turns into place once, then rests. */
-.crown {
-  animation: crown 1.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+/*
+ * The public website: the logo's black, white and straw, square edges and a fashion-magazine headline face.
+ * It redefines the shared tokens inside .site, so the admin and POS keep their own look.
+ */
+.site {
+  --color-ink: #121212;
+  --color-ink-soft: #5d5d5d;
+  --color-straw: #f3d571;
+  --color-straw-deep: #8a6a12;
+  --color-paper: #ffffff;
+  --color-line: #dedede;
+  --radius-ui: 0;
+  --radius-xl: 0;
+  background: var(--color-paper);
+  color: var(--color-ink);
 }
-@keyframes crown {
-  from {
-    transform: rotate(-50deg) scale(0.94);
-  }
+.site .font-display {
+  font-family: var(--font-bodoni), "Bodoni MT", Didot, serif;
+  font-stretch: normal;
+  font-weight: 420;
+  letter-spacing: -0.02em;
+  line-height: 1.04;
 }

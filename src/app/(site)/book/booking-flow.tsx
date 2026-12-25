@@ -271,7 +271,7 @@ export function BookingFlow(props: {
                 </label>
               </div>
               {error && !error.field && !error.slotGone && <Notice tone="danger">{error.message}</Notice>}
-              <Button type="submit" variant="accent" size="lg" className="w-full" disabled={pending}>
+              <Button type="submit" size="lg" className="w-full" disabled={pending}>
                 {pending ? "Booking…" : `Book ${slot.time}, ${formatLongDate(new Date(slot.startsAt))}`}
               </Button>
               <p className="text-sm text-ink-soft">You pay at the studio.</p>
@@ -281,7 +281,7 @@ export function BookingFlow(props: {
       </div>
 
       <aside aria-label="Your booking" className="rounded-xl bg-ink p-6 text-white lg:sticky lg:top-6">
-        <h2 className="text-lg font-bold">Your booking</h2>
+        <h2 className="font-display text-2xl">Your booking</h2>
         <p className="mt-3">{studio?.name ?? <span className="text-white/65">No studio chosen</span>}</p>
         {chosen.length ? (
           <ul className="mt-4 space-y-2 border-t border-white/20 pt-4">
@@ -328,8 +328,8 @@ function Step({
 }) {
   return (
     <section ref={ref} className="scroll-mt-6">
-      <h2 className="flex items-center gap-3 text-2xl font-bold">
-        <span aria-hidden className="grid size-9 place-items-center rounded-full bg-straw text-lg tabular-nums">
+      <h2 className="font-display flex items-baseline gap-4 border-t border-ink pt-5 text-3xl">
+        <span aria-hidden className="tabular-nums">
           {n}
         </span>
         {title}
