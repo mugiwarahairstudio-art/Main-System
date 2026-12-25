@@ -18,18 +18,40 @@ function decode(bytes: Uint8Array): string {
   }
 }
 
+/**
+ * .xls files, which majoo exports. Some systems write an HTML table and name it .xls, so that is read too.
+ * The library is an npm copy of SheetJS 0.20.3; SheetJS's own npm package is older and has known security holes.
+ */
+async function readOldExcel(bytes: Uint8Array, isHtml: boolean): Promise<Sheet[]> {
+  const { read, utils } = await import("@e965/xlsx");
+  // `raw` keeps "150.000" in an HTML table as text, so it isn't mistaken for 150.
+  const book = isHtml ? read(decode(bytes), { type: "string", raw: true }) : read(bytes, { type: "array", cellDates: true, UTC: true, dense: true });
+  return book.SheetNames.map((name) => {
+    const sheet = book.Sheets[name];
+    if (!sheet["!ref"]) return { name, rows: [] };
+    // Start at A1, so row numbers match what Excel shows.
+    const range = utils.decode_range(sheet["!ref"]);
+    range.s = { r: 0, c: 0 };
+    return { name, rows: utils.sheet_to_json<Cell[]>(sheet, { header: 1, raw: true, defval: null, blankrows: true, range, UTC: true }) };
+  });
+}
+
 export async function readImportFile(fileName: string, bytes: Uint8Array): Promise<Sheet[]> {
   let sheets: Sheet[];
   const isZip = bytes[0] === 0x50 && bytes[1] === 0x4b;
   const isOldExcel = bytes[0] === 0xd0 && bytes[1] === 0xcf;
-  if (isOldExcel) {
-    throw new ImportFileError("This is an older or password-protected Excel file. Open it in Excel or Google Sheets, save it as .xlsx or .csv, and upload that.");
-  }
+  const isHtml = /^\s*(<!doctype html|<html|<table|<meta)/i.test(new TextDecoder().decode(bytes.subarray(0, 500)).replace("\ufeff", ""));
   if (isZip) {
     try {
       sheets = (await readExcel(Buffer.from(bytes))).map((s) => ({ name: s.sheet, rows: s.data as Cell[][] }));
     } catch {
       throw new ImportFileError("This Excel file could not be read. Save it again as .xlsx or .csv and upload that.");
+    }
+  } else if (isOldExcel || isHtml) {
+    try {
+      sheets = await readOldExcel(bytes, isHtml);
+    } catch {
+      throw new ImportFileError("This Excel file could not be read. If it has a password, remove it. Otherwise save it as .xlsx or .csv and upload that.");
     }
   } else {
     const content = decode(bytes);
