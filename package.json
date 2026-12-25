@@ -14,6 +14,7 @@
     "test": "tsx --conditions=react-server --test src/**/*.test.ts"
   },
   "dependencies": {
+    "@e965/xlsx": "0.20.3",
     "clsx": "^2.1.1",
     "drizzle-orm": "^0.45.4",
     "jose": "^6.3.1",

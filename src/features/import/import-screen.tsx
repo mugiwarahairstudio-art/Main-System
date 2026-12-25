@@ -141,12 +141,15 @@ export function ImportScreen({ locations }: { locations: { id: string; name: str
             Download an example file
           </button>
         </p>
+        <p className="text-sm text-ink-soft">
+          <strong className="font-semibold text-ink">From majoo:</strong> {info.majoo}
+        </p>
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field label={`${info.title} file`} hint="CSV or Excel (.xlsx), up to 4 MB">
+          <Field label={`${info.title} file`} hint="CSV or Excel (.xlsx or .xls), up to 4 MB">
             <Input
               key={`${kind}-${fileKey}`}
               type="file"
-              accept=".csv,.tsv,.txt,.xlsx"
+              accept=".csv,.tsv,.txt,.xlsx,.xls"
               className="py-2"
               disabled={busy === "saving"}
               onChange={(e) => choose(e.target.files?.[0] ?? null)}
